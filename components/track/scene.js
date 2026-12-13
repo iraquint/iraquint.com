@@ -218,9 +218,13 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
       const post = new THREE.Mesh(postGeo, metal);
       post.position.set(s * GATE_HALF, 3.2, 0);
       g.add(post);
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.07, 5.8, 0.07), neon);
-      strip.position.set(s * GATE_HALF, 3.0, 0.23);
-      g.add(strip);
+      // Thin neon is a few pixels wide on a phone: through bloom it shimmers
+      // and flickers as you run, so phones go without it.
+      if (!mobile) {
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.07, 5.8, 0.07), neon);
+        strip.position.set(s * GATE_HALF, 3.0, 0.23);
+        g.add(strip);
+      }
     }
     const bar = new THREE.Mesh(new THREE.BoxGeometry(GATE_HALF * 2 + 0.4, 0.45, 0.45), metal);
     bar.position.y = 6.2;
@@ -237,9 +241,11 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
     backPlate.rotation.y = Math.PI;
     backPlate.position.set(0, 4.75, 0.2);
     g.add(backPlate);
-    const lightBar = new THREE.Mesh(new THREE.BoxGeometry(GATE_HALF * 2 - 0.6, 0.06, 0.06), neon);
-    lightBar.position.set(0, 5.95, 0.25);
-    g.add(lightBar);
+    if (!mobile) {
+      const lightBar = new THREE.Mesh(new THREE.BoxGeometry(GATE_HALF * 2 - 0.6, 0.06, 0.06), neon);
+      lightBar.position.set(0, 5.95, 0.25);
+      g.add(lightBar);
+    }
     scene.add(g);
     return { group: g, stop, accent };
   });

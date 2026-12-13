@@ -46,11 +46,11 @@ export const STOPS = [
     id: "golf",
     at: 125,
     gate: { num: "02", label: "2022 – 2024", title: "GOLF+" },
-    screen: { kind: "stat", big: "1B+", label: "SHOTS ON MY WATCH · 4B+ TODAY", title: "GOLF+" },
+    screen: { kind: "stat", big: "1B+", label: "SHOTS WHILE I WAS THERE · 4B+ TODAY", title: "GOLF+" },
     kicker: "Split 02 · 2022 – 2024",
     title: "GOLF+",
     role: "UI Engineer · Seed – Series A · Remote",
-    stat: ["1B+", "shots taken on my watch. 4B+ today."],
+    stat: ["1B+", "shots taken while I was there. 4B+ today."],
     bullets: [
       "Owned the in-headset React UI: weekly challenges, tournaments, progression, animations, profiles, and stats",
       "Built a crash-diagnostics pipeline from headset to S3, so the whole team could triage",
