@@ -377,7 +377,6 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
   let tapeBroken = 0;
   let excite = 0.3;
   let screenKey = "";
-  let boardRows = null;
   let lastStop = -1;
   let fireworkIn = 1.2;
   let clockAt = 0;
@@ -409,9 +408,7 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
     let state;
     if (i < 0) state = { kind: "hero" };
     else if (STOPS[i].screen.kind === "finish") {
-      // After the line the screen alternates your time with the top scores.
-      if (boardRows?.length && Math.floor(time / 6) % 2 === 1) state = { kind: "board", rows: boardRows.slice(0, 6).map((r) => [r.initials, r.score]) };
-      else state = { kind: "finish", time: finalTime != null ? formatTime(finalTime) : "--.--", note: finalTime != null ? finishNote(finalTime) : "" };
+      state = { kind: "finish", time: finalTime != null ? formatTime(finalTime) : "--.--", note: finalTime != null ? finishNote(finalTime) : "" };
     } else state = STOPS[i].screen;
     const k = JSON.stringify(state);
     if (k !== screenKey) {
@@ -596,9 +593,6 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
   raf = requestAnimationFrame(tick);
 
   return {
-    setBoard(rows) {
-      boardRows = rows;
-    },
     setTarget(v) {
       target = Math.min(1, Math.max(0, v));
     },

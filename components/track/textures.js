@@ -337,25 +337,6 @@ export class Jumbotron {
       g.fillStyle = COLORS.paper;
       g.font = `600 46px ${mono}`;
       g.fillText(state.label, W / 2, 620);
-    } else if (state.kind === "board") {
-      header("LEADERBOARD");
-      g.textBaseline = "middle";
-      state.rows.forEach(([ini, score], i) => {
-        const y = 150 + i * 92;
-        g.fillStyle = i === 0 ? COLORS.lime : "rgba(255,255,255,0.06)";
-        if (i === 0) g.globalAlpha = 0.16;
-        g.fillRect(40, y - 40, W - 80, 80);
-        g.globalAlpha = 1;
-        g.textAlign = "left";
-        g.fillStyle = i === 0 ? COLORS.lime : COLORS.paper;
-        g.font = `600 44px ${mono}`;
-        g.fillText(String(i + 1).padStart(2, "0"), 70, y);
-        g.font = `italic 800 76px ${display}`;
-        g.fillText(ini, 200, y + 4);
-        g.textAlign = "right";
-        g.font = `700 60px ${mono}`;
-        g.fillText(score.toLocaleString("en-US"), W - 70, y);
-      });
     } else if (state.kind === "finish") {
       header("FINISH · 400M");
       portrait(70, 130, 520);

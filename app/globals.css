@@ -90,15 +90,7 @@ button {
 }
 
 .runway {
-  position: relative;
   height: 1500vh;
-}
-
-.runway .snap {
-  position: absolute;
-  left: 0;
-  width: 1px;
-  height: 1px;
 }
 
 .on-touch {
@@ -109,14 +101,12 @@ button {
   display: none;
 }
 
-/* Touch: each swipe settles on a stop instead of flinging past three. */
+/* Touch: no scrolling; the Run button moves you. */
 @media (pointer: coarse) {
-  html {
-    scroll-snap-type: y proximity;
-  }
-
-  .runway .snap {
-    scroll-snap-align: start;
+  html,
+  body {
+    overflow: hidden;
+    overscroll-behavior: none;
   }
 
   .on-mouse {
@@ -181,7 +171,6 @@ button {
 }
 
 /* Sound toggle: a speaker, plus a little equaliser that dances when on. */
-.trophy,
 .sound {
   display: flex;
   align-items: center;
@@ -197,7 +186,6 @@ button {
   transition: color 0.2s;
 }
 
-.trophy:hover,
 .sound:hover,
 .sound.on {
   color: var(--lime);
@@ -1012,391 +1000,12 @@ button {
   padding: 10px 14px;
 }
 
-/* ------------------------------------------------------------- leaderboard */
-
-.board {
-  position: fixed;
-  right: var(--pad);
-  top: 50%;
-  z-index: 9;
-  width: min(400px, 36vw);
-  max-height: calc(100svh - 180px);
-  overflow: auto;
-  padding: 22px 24px 24px;
-  background: var(--glass);
-  backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  border: 1px solid var(--faint);
-  border-right: 4px solid var(--pink);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
-  transform: translateY(-46%);
-  opacity: 0;
-  translate: 40px 0;
-  clip-path: inset(0 0 0 100%);
-  pointer-events: none;
-  transition:
-    opacity 0.35s ease,
-    clip-path 0.5s var(--ease),
-    translate 0.6s var(--ease);
-  scrollbar-width: none;
-}
-
-.board.on {
-  opacity: 1;
-  translate: 0 0;
-  clip-path: inset(0 0 0 0);
-  pointer-events: auto;
-}
-
-.formula {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 12px;
-  row-gap: 6px;
-  margin: 16px 0 0;
-  padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.05);
-  border-left: 2px solid var(--lime);
-  font: 500 12.5px/1.3 var(--font-mono);
-}
-
-.formula dt {
-  text-align: right;
-  color: var(--dim);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.formula dd {
-  margin: 0;
-  color: var(--paper);
-}
-
-.formula b {
-  font-weight: 700;
-  color: var(--lime);
-}
-
-.formula-note {
-  margin: 8px 0 0;
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--dim);
-}
-
-/* The board takes the minimap's corner after the finish. */
-.board-open .map,
-.finished .map {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.map {
-  transition: opacity 0.4s ease;
-}
-
-.board .gate-num {
-  color: var(--pink);
-}
-
-.board-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-.board-x {
-  margin: -8px -10px 0 0;
-  padding: 4px 10px;
-  border: 0;
-  background: none;
-  color: var(--dim);
-  font-size: 26px;
-  line-height: 1;
-}
-
-.board-x:hover {
-  color: var(--paper);
-}
-
-.board .title {
-  font-size: clamp(38px, 3.6vw, 52px);
-}
-
-.board .ctas .btn {
-  font-size: 16px;
-  padding: 12px 18px;
-}
-
-.btn:disabled {
-  opacity: 0.55;
-  cursor: default;
-  transform: none;
-}
-
-.quiz-meta {
-  display: flex;
-  justify-content: space-between;
-  font: 500 12px/1 var(--font-mono);
-  letter-spacing: 0.14em;
-  color: var(--dim);
-}
-
-.quiz-clock {
-  color: var(--lime);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.quiz-bar {
-  height: 3px;
-  margin: 10px 0 18px;
-  background: var(--faint);
-}
-
-.quiz-bar span {
-  display: block;
-  height: 100%;
-  background: var(--pink);
-  transform-origin: left;
-  transition: transform 0.3s var(--ease);
-}
-
-.quiz-q {
-  margin: 0 0 16px;
-  font: italic 800 30px/1.05 var(--font-display);
-  text-transform: uppercase;
-  animation: slide-in 0.35s var(--ease) both;
-}
-
-.quiz-choices {
-  display: grid;
-  gap: 8px;
-  animation: slide-in 0.35s 0.05s var(--ease) both;
-}
-
-@keyframes slide-in {
-  from {
-    opacity: 0;
-    transform: translateX(18px);
-  }
-}
-
-.choice {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 14px;
-  border: 1px solid var(--faint);
-  background: rgba(255, 255, 255, 0.05);
-  text-align: left;
-  font-size: 16px;
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    transform 0.15s var(--ease);
-}
-
-.choice:hover {
-  border-color: var(--lime);
-  background: rgba(212, 255, 63, 0.1);
-  transform: translateX(4px);
-}
-
-.choice-key {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  flex: none;
-  background: var(--faint);
-  font: 700 12px/1 var(--font-mono);
-}
-
-.score {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin: 6px 0 12px;
-}
-
-.score .lbl,
-.breakdown dt {
-  font: 500 11px/1 var(--font-mono);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--dim);
-}
-
-.score .big {
-  font-size: 64px;
-  text-shadow: 0 0 24px rgba(212, 255, 63, 0.4);
-}
-
-.breakdown {
-  margin: 0 0 18px;
-  padding: 10px 0;
-  border-top: 1px solid var(--faint);
-  border-bottom: 1px solid var(--faint);
-}
-
-.breakdown div {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 5px 0;
-}
-
-.breakdown dd {
-  margin: 0;
-  font: 700 16px/1 var(--font-mono);
-}
-
-.breakdown small {
-  color: var(--dim);
-  font-weight: 500;
-}
-
-.initials {
-  margin-bottom: 14px;
-}
-
-.initials label {
-  display: block;
-  margin-bottom: 10px;
-  font-size: 16px;
-}
-
-.initials label strong {
-  color: var(--lime);
-}
-
-.initials-row {
-  display: flex;
-  gap: 10px;
-}
-
-.initials input {
-  width: 150px;
-  padding: 8px 12px;
-  border: 1px solid var(--lime);
-  background: rgba(0, 0, 0, 0.4);
-  color: var(--lime);
-  font: italic 800 40px/1 var(--font-display);
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-}
-
-.initials input:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(212, 255, 63, 0.25);
-}
-
-.hint {
-  margin: 8px 0 0;
-  font: 500 11px/1.4 var(--font-mono);
-  color: var(--dim);
-}
-
-.rows {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 4px;
-}
-
-.rows li {
-  display: grid;
-  grid-template-columns: 32px 1fr auto;
-  grid-template-rows: auto auto;
-  column-gap: 12px;
-  align-items: baseline;
-  padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border-left: 2px solid transparent;
-}
-
-.rows li:first-child {
-  background: rgba(212, 255, 63, 0.1);
-  border-left-color: var(--lime);
-}
-
-.rows li.me {
-  background: rgba(255, 61, 127, 0.16);
-  border-left-color: var(--pink);
-}
-
-.rows .rank {
-  grid-row: 1 / 3;
-  font: 700 13px/1 var(--font-mono);
-  color: var(--dim);
-}
-
-.rows .ini {
-  font: italic 800 26px/1 var(--font-display);
-  letter-spacing: 0.12em;
-}
-
-.rows .pts {
-  font: 700 18px/1 var(--font-mono);
-  color: var(--lime);
-  text-align: right;
-}
-
-.rows .sub {
-  grid-column: 2 / 4;
-  font: 500 11px/1.4 var(--font-mono);
-  color: var(--dim);
-}
-
-.board-error {
-  margin: 14px 0 0;
-  padding: 10px 12px;
-  border-left: 3px solid var(--pink);
-  background: rgba(255, 61, 127, 0.1);
-  font-size: 14px;
-}
-
 /* ------------------------------------------------------------- small screens */
 
 @media (max-width: 760px) {
-  .trophy,
   .sound {
     height: 40px;
     padding: 0 10px;
-  }
-
-  /* On a phone the board is a bottom sheet, and takes the finish card's
-     place while it's open. */
-  .board {
-    left: 10px;
-    right: 10px;
-    top: auto;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    width: auto;
-    max-height: 64svh;
-    padding: 18px;
-    transform: none;
-    translate: 0 30px;
-    clip-path: none;
-  }
-
-  .board.on {
-    translate: 0 0;
-  }
-
-  .board-open .card.finish {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .quiz-q {
-    font-size: 24px;
-  }
-
-  .score .big {
-    font-size: 50px;
   }
 
   .sound .eq {
@@ -1637,16 +1246,8 @@ button {
 }
 
 @media (max-width: 760px) {
-  .formula {
-    column-gap: 8px;
-    padding: 10px 12px;
-    font-size: 11px;
-  }
-}
-
-@media (max-width: 760px) {
-  /* The finish card gets the screen: time, links and the board button all
-     fit without scrolling. */
+  /* The finish card gets the screen: time, links and the button all fit
+     without scrolling. */
   .card.finish {
     max-height: calc(100svh - 96px);
   }
@@ -1687,8 +1288,99 @@ button {
   }
 }
 
+/* ------------------------------------------------------------- run button */
+
+.advance {
+  position: fixed;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  z-index: 9;
+  display: flex;
+  gap: 8px;
+  translate: -50% 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    translate 0.4s var(--ease);
+}
+
+.advance.on {
+  translate: -50% 0;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.advance button {
+  border: 0;
+  font: italic 800 20px/1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s var(--ease);
+}
+
+.advance button:active {
+  transform: scale(0.95);
+}
+
+.advance-back {
+  width: 52px;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--paper);
+  font-size: 28px !important;
+  font-style: normal !important;
+}
+
+.advance-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 190px;
+  justify-content: center;
+  padding: 16px 30px;
+  background: var(--lime);
+  color: var(--ink);
+  box-shadow: 0 0 40px rgba(212, 255, 63, 0.35);
+}
+
 @media (max-width: 760px) {
-  .board {
-    max-height: calc(100svh - 96px);
+  /* Cards sit above the Run button. */
+  .cards {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .card {
+    max-height: calc(100svh - 200px);
+  }
+
+  .advance {
+    left: 10px;
+    right: 10px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    translate: 0 20px;
+  }
+
+  .advance.on {
+    translate: 0 0;
+  }
+
+  .advance-go {
+    flex: 1;
+    padding: 18px 20px;
+  }
+
+  .advance-back {
+    width: 64px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* At the finish the button steps aside and the card takes its place. */
+  .finished .cards {
+    bottom: calc(10px + env(safe-area-inset-bottom));
   }
 }
