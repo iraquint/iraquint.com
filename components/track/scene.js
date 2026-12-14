@@ -29,7 +29,12 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
   const mobile = matchMedia("(max-width: 760px), (pointer: coarse)").matches;
 
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: false, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 1.75));
+  // Resolution steps, sharpest first. The frame loop drops a step whenever
+  // the device can't hold ~45fps, so slow phones trade sharpness for speed.
+  const dpr = window.devicePixelRatio || 1;
+  const quality = (mobile ? [1.25, 1, 0.8, 0.65] : [1.75, 1.4, 1.1, 0.9]).map((q) => Math.min(dpr, q));
+  let qLevel = 0;
+  renderer.setPixelRatio(quality[0]);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
@@ -90,7 +95,7 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
   );
 
   // ---------------------------------------------------------------- stands
-  const rows = mobile ? 11 : 16;
+  const rows = mobile ? 9 : 16;
   const rowDepth = 1.15;
   const firstRow = 16.8;
   const stepY = (i) => 1.25 + i * 0.58;
@@ -129,7 +134,7 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
     ),
   );
 
-  const crowd = makeCrowd({ rows, rowDepth, firstRow, stepY, spacing: mobile ? 0.85 : 0.62 });
+  const crowd = makeCrowd({ rows, rowDepth, firstRow, stepY, spacing: mobile ? 1.05 : 0.62 });
   scene.add(crowd);
 
   // ---------------------------------------------------------------- floodlights
@@ -352,7 +357,7 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
     renderer.setSize(w, h, false);
     composer.setSize(w, h);
     renderer.getDrawingBufferSize(size);
-    bloom.resolution.set(size.x / 2, size.y / 2);
+    bloom.resolution.set(size.x / (mobile ? 4 : 2), size.y / (mobile ? 4 : 2));
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     crowd.setPointScale(size.y);
@@ -415,8 +420,28 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
     }
   }
 
+  // Frame-time watch for the resolution steps above. Skips the first
+  // seconds, when shaders compile and textures upload.
+  const perf = { since: 0, frames: 0, spent: 0 };
+  function watchPerf(now, raw) {
+    if (now - t0 < 2500 || qLevel >= quality.length - 1 || document.hidden) return;
+    if (!perf.since) perf.since = now;
+    perf.frames++;
+    perf.spent += raw;
+    if (now - perf.since < 1500) return;
+    const avg = perf.spent / perf.frames;
+    perf.since = now;
+    perf.frames = perf.spent = 0;
+    if (avg > 22) {
+      qLevel++;
+      renderer.setPixelRatio(quality[qLevel]);
+      resize();
+    }
+  }
+
   function tick(now) {
     raf = requestAnimationFrame(tick);
+    watchPerf(now, now - last);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const time = (now - t0) / 1000;
