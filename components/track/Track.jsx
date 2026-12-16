@@ -2,7 +2,8 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { STOPS, LINKS, EMAIL, ASK, HERO_END, FINISH_AT, RACE, progressAt, distanceAt, stopAt, gateAt, stopMark, formatTime, finishNote } from "./content";
+import { track } from "@vercel/analytics";
+import { STOPS, LINKS, EMAIL, ASK, HERO_END, FINISH_AT, RACE, progressAt, distanceAt, stopAt, gateAt, stopMark, formatTime, finishNote, WORLD_RECORD } from "./content";
 import { frame, laneCenter, T_START } from "./oval";
 import Icon from "./Icon";
 import { createSoundtrack } from "./music";
@@ -87,6 +88,14 @@ export default function Track() {
   const dotRef = useRef(null);
   const barRef = useRef(null);
   const seen = useRef({ stop: -2, phase: "", final: undefined });
+  // Analytics: what this lap has already reported, so each event is sent
+  // once per lap. Cleared by "Run it back".
+  const sent = useRef(new Set());
+  const once = (key, name, props) => {
+    if (sent.current.has(key)) return;
+    sent.current.add(key);
+    track(name, props);
+  };
   const [stop, setStop] = useState(-1);
   const [phase, setPhase] = useState("hero");
   const [finalTime, setFinalTime] = useState(null);
@@ -124,19 +133,50 @@ export default function Track() {
     if (s.finalTime != null && !lockRef.current) {
       lockRef.current = true;
       setLocked(true);
+      once("finish", "Finished", { seconds: Math.round(s.finalTime * 100) / 100, worldRecord: s.finalTime < WORLD_RECORD });
     }
     const m = seen.current;
+    const prevPhase = m.phase;
     if (ph !== m.phase) setPhase((m.phase = ph));
+    if ((ph === "go" || ph === "run") && prevPhase !== "go" && prevPhase !== "run") once("start", "Race started");
     if (s.gate != null && s.gate !== m.gate) {
-      if (s.gate > (m.gate ?? -1) && s.gate >= 0) buzz(s.gate === FINISH ? [40, 60, 40, 60, 120] : 18);
+      if (s.gate > (m.gate ?? -1) && s.gate >= 0) {
+        buzz(s.gate === FINISH ? [40, 60, 40, 60, 120] : 18);
+        if (s.gate !== FINISH) once(`gate-${s.gate}`, "Gate passed", { gate: STOPS[s.gate].id });
+      }
       m.gate = s.gate;
     }
     if (s.stop !== m.stop) {
       setStop((m.stop = s.stop));
       setMore(false);
     }
-    if (ph === "go" && m.phase === "set") buzz(60);
+    if (ph === "go" && prevPhase === "set") buzz(60);
     if (s.finalTime !== m.final) setFinalTime((m.final = s.finalTime));
+  }, []);
+
+  // Analytics: every link that leaves the page (email, resume, socials, the
+  // company links in the cards), named by where it goes and where it sat.
+  useEffect(() => {
+    const onClick = (e) => {
+      const a = e.target.closest?.("a[href]");
+      if (!a) return;
+      const href = a.getAttribute("href");
+      if (href.startsWith("#")) return;
+      let link;
+      if (href.startsWith("mailto:")) link = "email";
+      else if (href === "/resume") link = "resume";
+      else {
+        try {
+          link = new URL(href, location.href).hostname.replace(/^www\./, "");
+        } catch {
+          return;
+        }
+      }
+      const where = a.closest("[data-stop]")?.dataset.stop ?? "page";
+      track("Link clicked", { link, where });
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
   }, []);
 
   // Music: browsers need a click or key press before audio can play. Unless
@@ -325,6 +365,8 @@ export default function Track() {
   };
   // A fresh lap: straight back to the blocks, with a new clock.
   const runItBack = () => {
+    track("Ran it back");
+    sent.current.clear();
     lockRef.current = false;
     setLocked(false);
     navRef.current = 0;
@@ -444,7 +486,7 @@ export default function Track() {
       <main className="cards">
         {STOPS.map((s, i) =>
           i === FINISH ? null : (
-            <article key={s.id} className={`card${i === stop ? " on" : ""}${s.photo ? " has-photo" : ""}${more ? " more" : ""}`} inert={i !== stop}>
+            <article key={s.id} data-stop={s.id} className={`card${i === stop ? " on" : ""}${s.photo ? " has-photo" : ""}${more ? " more" : ""}`} inert={i !== stop}>
               <p className="kicker">
                 <span className="gate-num">{s.gate.num}</span>
                 {s.kicker}
@@ -511,7 +553,7 @@ export default function Track() {
         )}
 
         {/* ----------------------------------------------------- finish */}
-        <article className={`card finish${finished ? " on" : ""}`} inert={!finished}>
+        <article data-stop="finish" className={`card finish${finished ? " on" : ""}`} inert={!finished}>
           <p className="kicker">
             <span className="gate-num">FIN</span>400m · Finish
           </p>
