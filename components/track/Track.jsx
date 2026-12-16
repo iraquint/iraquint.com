@@ -533,7 +533,8 @@ export default function Track() {
                   ))}
                 </ul>
               )}
-              {(s.bullets || s.meta) && (
+              {/* Phones show only the title until "More"; desktop shows all. */}
+              {(s.bullets || s.meta || s.body || s.stat || s.stats || s.photo) && (
                 <button type="button" className="more-btn" aria-expanded={more} onClick={() => setMore((v) => !v)}>
                   {more ? "Less" : "More"} <span aria-hidden="true">{more ? "−" : "+"}</span>
                 </button>
