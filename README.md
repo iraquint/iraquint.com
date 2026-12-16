@@ -49,7 +49,7 @@ cards, the minimap and the jumbotron all read from it.
 
 ## Music
 
-`components/track/music.js` is an original 80s-montage cue synthesised with
+`components/track/music.js` is an original dark trap beat (808s, bells, rolling hats) synthesised with
 Web Audio, no audio files. It starts on the first click or key press (browsers
 block audio before one) and follows the race: intro, "Go", gates, finish.
 
