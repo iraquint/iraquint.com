@@ -30,7 +30,7 @@ export const STOPS = [
   {
     id: "curiosity",
     at: 70,
-    gate: { num: "01", label: "2018 – 2021", title: "Curiosity Media" },
+    gate: { num: "01", label: "2018 – 2021", title: "Curiosity Media", logo: "/assets/logos/spanishdict.svg" },
     screen: { kind: "stat", big: "5.5M", label: "MONTHLY USERS", title: "CURIOSITY MEDIA" },
     kicker: "Split 01 · 2018 – 2021",
     title: "Curiosity Media",
@@ -45,7 +45,7 @@ export const STOPS = [
   {
     id: "golf",
     at: 125,
-    gate: { num: "02", label: "2022 – 2024", title: "GOLF+" },
+    gate: { num: "02", label: "2022 – 2024", title: "GOLF+", logo: "/assets/logos/golfplus.svg" },
     screen: { kind: "stat", big: "1B+", label: "SHOTS WHILE I WAS THERE · 4B+ TODAY", title: "GOLF+" },
     kicker: "Split 02 · 2022 – 2024",
     title: "GOLF+",
@@ -59,7 +59,7 @@ export const STOPS = [
   {
     id: "heytaco",
     at: 180,
-    gate: { num: "03", label: "2024 – 2025", title: "HeyTaco" },
+    gate: { num: "03", label: "2024 – 2025", title: "HeyTaco", logo: "/assets/logos/heytaco.png", logoIcon: 0.25 },
     screen: { kind: "stat", big: "10K+", label: "INSTALLS · ZERO TO ONE", title: "HEYTACO" },
     kicker: "Split 03 · 2024 – 2025",
     title: "HeyTaco",
@@ -74,7 +74,7 @@ export const STOPS = [
   {
     id: "strider",
     at: 235,
-    gate: { num: "04", label: "2025 – 2026", title: "Strider" },
+    gate: { num: "04", label: "2025 – 2026", title: "Strider", logo: "/assets/logos/strider.svg" },
     screen: { kind: "stat", big: "15s → <1s", label: "ARTICLE LOAD TIME", title: "STRIDER" },
     kicker: "Split 04 · 2025 – 2026",
     title: "Strider Technologies",

@@ -87,7 +87,7 @@ export function paintTexture(text, { w = 512, h = 512, size = 380, font, italic 
 }
 
 // Banner for a checkpoint gate: number block, label, title, chevrons.
-export function gateTexture({ num, label, title }, font, accent = COLORS.lime) {
+export function gateTexture({ num, label, title, logo, logoIcon = 0 }, font, accent = COLORS.lime) {
   const W = 2048;
   const H = 440;
   const [c, g] = canvas(W, H);
@@ -135,7 +135,40 @@ export function gateTexture({ num, label, title }, font, accent = COLORS.lime) {
   g.strokeStyle = accent;
   g.lineWidth = 10;
   g.strokeRect(5, 5, W - 10, H - 10);
-  return tex(c);
+  const t = tex(c);
+  // The company's logo, in white, takes the title's place once it loads.
+  // Until then (or if it fails) the name in type stands in.
+  if (logo) {
+    const img = new Image();
+    img.onload = () => {
+      const box = { x: 560, y: 152, w: W - 840, h: 236 };
+      const k = Math.min(box.w / img.naturalWidth, box.h / img.naturalHeight);
+      const w = img.naturalWidth * k;
+      const h = img.naturalHeight * k;
+      const [lc, lg] = canvas(Math.ceil(w), Math.ceil(h));
+      lg.drawImage(img, 0, 0, w, h);
+      if (logoIcon) {
+        // A full-colour icon on the left stays as it is; only the dark
+        // wordmark beside it turns white, to read on the dark banner.
+        const x0 = Math.round(w * logoIcon);
+        const d = lg.getImageData(x0, 0, Math.ceil(w) - x0, Math.ceil(h));
+        for (let i = 0; i < d.data.length; i += 4) {
+          if (d.data[i] + d.data[i + 1] + d.data[i + 2] < 240) d.data[i] = d.data[i + 1] = d.data[i + 2] = 245;
+        }
+        lg.putImageData(d, x0, 0);
+      } else {
+        lg.globalCompositeOperation = "source-in";
+        lg.fillStyle = COLORS.paper;
+        lg.fillRect(0, 0, w, h);
+      }
+      g.fillStyle = "#07080c";
+      g.fillRect(box.x - 10, box.y - 6, box.w + 20, box.h + 30);
+      g.drawImage(lc, box.x, box.y + (box.h - h) / 2);
+      t.needsUpdate = true;
+    };
+    img.src = logo;
+  }
+  return t;
 }
 
 // The ad ribbon in front of the stands. Scrolls by animating texture offset.
@@ -304,25 +337,6 @@ export class Jumbotron {
       g.fillStyle = COLORS.paper;
       g.font = `600 46px ${mono}`;
       g.fillText(state.label, W / 2, 620);
-    } else if (state.kind === "board") {
-      header("LEADERBOARD");
-      g.textBaseline = "middle";
-      state.rows.forEach(([ini, score], i) => {
-        const y = 150 + i * 92;
-        g.fillStyle = i === 0 ? COLORS.lime : "rgba(255,255,255,0.06)";
-        if (i === 0) g.globalAlpha = 0.16;
-        g.fillRect(40, y - 40, W - 80, 80);
-        g.globalAlpha = 1;
-        g.textAlign = "left";
-        g.fillStyle = i === 0 ? COLORS.lime : COLORS.paper;
-        g.font = `600 44px ${mono}`;
-        g.fillText(String(i + 1).padStart(2, "0"), 70, y);
-        g.font = `italic 800 76px ${display}`;
-        g.fillText(ini, 200, y + 4);
-        g.textAlign = "right";
-        g.font = `700 60px ${mono}`;
-        g.fillText(score.toLocaleString("en-US"), W - 70, y);
-      });
     } else if (state.kind === "finish") {
       header("FINISH · 400M");
       portrait(70, 130, 520);

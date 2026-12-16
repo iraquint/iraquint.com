@@ -37,9 +37,6 @@ components/track/
   textures.js            canvas-drawn textures: banners, jumbotron, clock
   oval.js                400m oval geometry (pure math, no three.js)
   music.js               the soundtrack
-  Board.jsx              photo-finish quiz and leaderboard
-lib/                     quiz bank, scoring, leaderboard storage (server)
-app/api/                 race timing and leaderboard routes
   Icon.jsx               link glyphs
 public/assets/           resume PDF and photo
 next.config.mjs          /resume → current PDF; /train → /
@@ -49,19 +46,6 @@ Scroll position is race progress. The first 4% of the page is the aerial
 shot and the countdown, the race runs to 95%, and the rest is the cooldown
 past the line. To change copy or add a stop, edit `content.js`: gates,
 cards, the minimap and the jumbotron all read from it.
-
-## Leaderboard
-
-After the finish line, the photo finish asks five questions about what's on
-the track. The server times the race and the quiz itself and grades the
-answers (`app/api/race/[action]`, `lib/quiz.js`), so flinging the scroll bar
-scores next to nothing. Initials are three letters, saved to an Upstash Redis
-sorted set (`lib/store.js`).
-
-To turn it on in production, add **Upstash Redis** to the Vercel project from
-the Marketplace. It sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`, which is
-all the code needs. Without them (e.g. locally) scores live in memory and
-reset when the server restarts.
 
 ## Music
 

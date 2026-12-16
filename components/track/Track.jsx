@@ -6,7 +6,6 @@ import { STOPS, LINKS, EMAIL, HERO_END, FINISH_AT, RACE, progressAt, distanceAt,
 import { frame, laneCenter, T_START } from "./oval";
 import Icon from "./Icon";
 import { createSoundtrack } from "./music";
-import Board from "./Board";
 
 // The page: a fixed WebGL stadium behind a tall, empty scroll track. Scroll
 // position is race progress. Everything readable lives here in the DOM, over
@@ -94,13 +93,10 @@ export default function Track() {
   const [sound, setSound] = useState(false);
   const musicRef = useRef(null);
   const apiRef = useRef(null);
-  // The ranked run: the server times it from the blocks to the line.
-  const runRef = useRef(null);
-  const [raceKey, setRaceKey] = useState(0);
-  const [board, setBoard] = useState({ open: false, view: "race" });
   const rRef = useRef(0);
   const lastStepRef = useRef(0);
   const navRef = useRef(null);
+  const stepRef = useRef(() => {});
   // Crossed the line: the lap is locked in until "Run it back".
   const lockRef = useRef(false);
   const [locked, setLocked] = useState(false);
@@ -122,25 +118,6 @@ export default function Track() {
     const ph = s.p < HERO_END * 0.3 ? "hero" : s.p < HERO_END * 0.65 ? "marks" : s.r <= 0.05 ? "set" : s.r < 10 ? "go" : "run";
     musicRef.current?.update({ phase: ph, stop: s.stop, finalTime: s.finalTime, speed: s.speed });
 
-    // Server timing: start out of the blocks, finish at the line. Back in the
-    // blocks throws the run away; the next start is a fresh one.
-    if (s.elapsed != null && !runRef.current) {
-      const promise = fetch("/api/race/start", { method: "POST" })
-        .then((r) => r.json())
-        .then((d) => d.id)
-        .catch(() => null);
-      runRef.current = { promise, finish: null };
-      setRaceKey((k) => k + 1);
-    } else if (s.r <= 0.05 && runRef.current) {
-      runRef.current = null;
-    }
-    if (s.finalTime != null && runRef.current && !runRef.current.finish) {
-      const run = runRef.current;
-      run.finish = run.promise.then((id) => id && fetch("/api/race/finish", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) }).catch(() => null));
-      // On a phone the board is a sheet over the finish card: let them see
-      // their time and the links first; the card's button opens it.
-      if (window.matchMedia("(min-width: 761px)").matches) setBoard({ open: true, view: "race" });
-    }
     if (s.finalTime != null && !lockRef.current) {
       lockRef.current = true;
       setLocked(true);
@@ -247,7 +224,26 @@ export default function Track() {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
 
-    // Arrow keys and space jump stop to stop.
+    // One step along the BEATS, from the keys or the Run button. Steps from
+    // where we last stepped to, not from the camera: it trails the scroll,
+    // so mid-run it can still be behind where we're headed. After free
+    // scrolling, steps from the scroll position.
+    const step = (dir) => {
+      let to;
+      if (navRef.current != null) {
+        to = navRef.current + dir;
+      } else {
+        const p = window.scrollY / scrollMax();
+        to = dir > 0 ? BEATS.findIndex((b) => b.p > p + 0.002) : BEATS.findLastIndex((b) => b.p < p - 0.002);
+      }
+      if (to < 0 || to >= BEATS.length) return;
+      if (lockRef.current && BEATS[to].p < stopProgress(FINISH)) return;
+      navRef.current = to;
+      runTo(BEATS[to].p);
+    };
+    stepRef.current = step;
+
+    // Arrow keys and space step through the race.
     const onKey = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const el = document.activeElement;
@@ -261,26 +257,12 @@ export default function Track() {
       const back = prevKeys.includes(e.key) || (e.key === " " && e.shiftKey);
       if (!forward && !back) return;
       e.preventDefault();
-      if (back && lockRef.current) return;
       // Holding a key auto-repeats ~30 times a second: take one step per
       // beat instead, so you can still see each one go by.
       const now = performance.now();
       if (e.repeat && now - lastStepRef.current < 800) return;
       lastStepRef.current = now;
-      // Step from where we last stepped to, not from the camera: it trails
-      // the scroll, so mid-run it can still be behind where we're headed.
-      // After free scrolling, step from the scroll position.
-      let to;
-      if (navRef.current != null) {
-        to = navRef.current + (forward ? 1 : -1);
-      } else {
-        const p = window.scrollY / scrollMax();
-        to = forward ? BEATS.findIndex((b) => b.p > p + 0.002) : BEATS.findLastIndex((b) => b.p < p - 0.002);
-      }
-      if (to < 0 || to >= BEATS.length) return;
-      if (lockRef.current && BEATS[to].p < stopProgress(FINISH)) return;
-      navRef.current = to;
-      runTo(BEATS[to].p);
+      step(forward ? 1 : -1);
     };
     // Free scrolling hands control back to the scroll position. After the
     // finish, scrolling up does nothing.
@@ -292,7 +274,12 @@ export default function Track() {
       navRef.current = null;
     };
     window.addEventListener("wheel", forget, { passive: false });
-    window.addEventListener("touchstart", forget, { passive: true });
+    // Touch screens don't scroll: swiping was hard to judge, so the Run
+    // button moves you instead. Only an opened card's "More" text scrolls.
+    const noSwipe = (e) => {
+      if (!e.target.closest?.(".card.more")) e.preventDefault();
+    };
+    window.addEventListener("touchmove", noSwipe, { passive: false });
     window.addEventListener("keydown", onKey);
 
     return () => {
@@ -301,7 +288,7 @@ export default function Track() {
       window.removeEventListener("resize", onScroll);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("wheel", forget);
-      window.removeEventListener("touchstart", forget);
+      window.removeEventListener("touchmove", noSwipe);
       api?.dispose();
     };
   }, [onFrame]);
@@ -312,25 +299,17 @@ export default function Track() {
     navRef.current = beatOf(i);
     runTo(stopProgress(i));
   };
-  // A fresh lap: straight back to the blocks, new clock, new ranked run.
+  // A fresh lap: straight back to the blocks, with a new clock.
   const runItBack = () => {
     lockRef.current = false;
     setLocked(false);
-    runRef.current = null;
     navRef.current = 0;
-    setBoard((b) => ({ ...b, open: false }));
     runTo(0, false);
     apiRef.current?.snap(0);
   };
-  const getRunId = async () => {
-    const run = runRef.current;
-    if (!run) return null;
-    await run.finish;
-    return run.promise;
-  };
 
   return (
-    <div className={`stage${webgl ? "" : " no-webgl"}${ready ? " ready" : ""}${board.open ? " board-open" : ""}${finished ? " finished" : ""}`} data-phase={phase}>
+    <div className={`stage${webgl ? "" : " no-webgl"}${ready ? " ready" : ""}${finished ? " finished" : ""}`} data-phase={phase}>
       <canvas ref={canvasRef} className="world" aria-hidden="true" />
       <div className="vignette" aria-hidden="true" />
 
@@ -340,9 +319,6 @@ export default function Track() {
           <span className="mark">IQ</span>
           <span className="brand-name">Ira Quint</span>
         </a>
-        <button type="button" className="trophy" onClick={(e) => (e.currentTarget.blur(), setBoard((b) => ({ open: !(b.open && b.view === "board"), view: "board" })))} aria-label="Leaderboard">
-          <Icon name="trophy" />
-        </button>
         <button type="button" className={`sound${sound ? " on" : ""}`} data-sound-toggle onClick={toggleSound} aria-pressed={sound} aria-label={sound ? "Mute music" : "Play music"}>
           <Icon name={sound ? "sound" : "muted"} />
           <span className="eq" aria-hidden="true">
@@ -414,7 +390,7 @@ export default function Track() {
         <p className="hero-sub">Product engineer in Washington, D.C. Builds zero-to-one software. Sprints for fun.</p>
         <button type="button" className="go-btn" onClick={() => jumpTo(0)}>
           <span className="on-mouse">Scroll to run</span>
-          <span className="on-touch">Swipe to run</span>
+          <span className="on-touch">Tap to run</span>
           <span className="chev" aria-hidden="true">
             <i />
             <i />
@@ -540,25 +516,31 @@ export default function Track() {
             ))}
           </ul>
           <div className="ctas">
-            <button type="button" className="btn btn-lime" onClick={() => setBoard({ open: true, view: "race" })}>
-              <Icon name="trophy" size={18} /> Get on the board
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={runItBack}>
+            <button type="button" className="btn btn-lime" onClick={runItBack}>
               ↺ Run it back
             </button>
           </div>
         </article>
       </main>
 
-      <Board key={raceKey} open={board.open} view={board.view} getRunId={getRunId} onClose={() => setBoard((b) => ({ ...b, open: false }))} onBoard={(rows) => apiRef.current?.setBoard(rows)} />
+
+      {/* Tap to advance: two taps per gate, like the arrow keys. */}
+      <div className={`advance${phase !== "hero" && !finished ? " on" : ""}`} inert={phase === "hero" || finished}>
+        <button type="button" className="advance-back" aria-label="Back" onClick={() => stepRef.current(-1)}>
+          ‹
+        </button>
+        <button type="button" className="advance-go" onClick={() => stepRef.current(1)}>
+          <span>{stop >= FINISH - 1 ? "To the line" : "Run"}</span>
+          <span className="chev" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+        </button>
+      </div>
 
       {/* The scroll track itself. Its height is the length of the race. */}
-      <div className="runway" aria-hidden="true">
-        {/* On touch screens a swipe settles on the next stop. */}
-        {[0, ...STOPS.map((_, i) => stopProgress(i))].map((p, i) => (
-          <i key={i} className="snap" style={{ top: `calc(${(p * 100).toFixed(3)}% - ${(p * 100).toFixed(3)}dvh)` }} />
-        ))}
-      </div>
+      <div className="runway" aria-hidden="true" />
     </div>
   );
 }

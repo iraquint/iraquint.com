@@ -38,12 +38,6 @@ const PATHS = {
       <path d="m16 9.5 5 5M21 9.5l-5 5" />
     </g>
   ),
-  trophy: (
-    <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
-      <path d="M7 4h10v5a5 5 0 0 1-10 0z" />
-      <path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8.5 20.5h7M9.5 17.5h5v3h-5z" />
-    </g>
-  ),
   email: (
     <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
       <rect x="2.75" y="5" width="18.5" height="14" rx="2" />
