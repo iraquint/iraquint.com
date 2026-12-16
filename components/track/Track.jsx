@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { STOPS, LINKS, EMAIL, HERO_END, FINISH_AT, RACE, progressAt, distanceAt, stopAt, formatTime, finishNote } from "./content";
+import { STOPS, LINKS, EMAIL, HERO_END, FINISH_AT, RACE, progressAt, distanceAt, stopAt, gateAt, stopMark, formatTime, finishNote } from "./content";
 import { frame, laneCenter, T_START } from "./oval";
 import Icon from "./Icon";
 import { createSoundtrack } from "./music";
@@ -65,13 +65,13 @@ function buzz(pattern) {
 // Once you've crossed the line there's no running back: the scroll floor.
 const lockFloor = () => FINISH_AT * scrollMax();
 
-const stopProgress = (i) => (i < 0 ? 0 : i >= STOPS.length ? 1 : progressAt(STOPS[i].at) + 0.004);
+const stopProgress = (i) => (i < 0 ? 0 : i >= STOPS.length ? 1 : progressAt(stopMark(STOPS[i])) + 0.004);
 
 // What one key press covers: the blocks, then each gate with a halfway
 // point between gates, so it takes two presses to reach the next one.
 const BEATS = [{ p: 0, stop: -1 }];
 STOPS.forEach((s, i) => {
-  if (i > 0) BEATS.push({ p: progressAt((STOPS[i - 1].at + s.at) / 2), stop: null });
+  if (i > 0) BEATS.push({ p: progressAt((stopMark(STOPS[i - 1]) + stopMark(s)) / 2), stop: null });
   BEATS.push({ p: stopProgress(i), stop: i });
 });
 BEATS.push({ p: 1, stop: STOPS.length });
@@ -116,7 +116,8 @@ export default function Track() {
     if (barRef.current) barRef.current.style.transform = `scaleX(${Math.min(1, s.r / RACE)})`;
 
     const ph = s.p < HERO_END * 0.3 ? "hero" : s.p < HERO_END * 0.65 ? "marks" : s.r <= 0.05 ? "set" : s.r < 10 ? "go" : "run";
-    musicRef.current?.update({ phase: ph, stop: s.stop, finalTime: s.finalTime, speed: s.speed });
+    // The music's gate hit lands as you run through a gate.
+    musicRef.current?.update({ phase: ph, stop: s.gate ?? s.stop, finalTime: s.finalTime, speed: s.speed });
 
     if (s.finalTime != null && !lockRef.current) {
       lockRef.current = true;
@@ -124,8 +125,11 @@ export default function Track() {
     }
     const m = seen.current;
     if (ph !== m.phase) setPhase((m.phase = ph));
+    if (s.gate != null && s.gate !== m.gate) {
+      if (s.gate > (m.gate ?? -1) && s.gate >= 0) buzz(s.gate === FINISH ? [40, 60, 40, 60, 120] : 18);
+      m.gate = s.gate;
+    }
     if (s.stop !== m.stop) {
-      if (s.stop > m.stop && m.stop >= -1 && s.stop >= 0) buzz(s.stop === FINISH ? [40, 60, 40, 60, 120] : 18);
       setStop((m.stop = s.stop));
       setMore(false);
     }
@@ -214,7 +218,7 @@ export default function Track() {
       if (!api) {
         const p = progress();
         const r = distanceAt(p);
-        onFrame({ p, r, speed: 0, elapsed: null, finalTime: null, stop: stopAt(r) });
+        onFrame({ p, r, speed: 0, elapsed: null, finalTime: null, stop: stopAt(r), gate: gateAt(r) });
       }
     };
     // Every visit starts in the blocks: no restoring last scroll position.

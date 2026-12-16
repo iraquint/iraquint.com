@@ -162,7 +162,9 @@ export function gateTexture({ num, label, title, logo, logoIcon = 0 }, font, acc
         lg.fillRect(0, 0, w, h);
       }
       g.fillStyle = "#07080c";
-      g.fillRect(box.x - 10, box.y - 6, box.w + 20, box.h + 30);
+      // Clear the whole title line, not just the logo's box: the typed name
+      // underneath is wider than the logo.
+      g.fillRect(box.x - 10, 150, W - 260 - box.x, 250);
       g.drawImage(lc, box.x, box.y + (box.h - h) / 2);
       t.needsUpdate = true;
     };
