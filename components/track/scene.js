@@ -40,7 +40,7 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x2a1534, 0.0038);
-  const camera = new THREE.PerspectiveCamera(60, 1, 0.08, 2000);
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.25, 2000);
   scene.add(camera);
 
   const { display, mono } = fonts();
@@ -210,6 +210,28 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
   const blocks = new THREE.Mesh(mergeGeometries(blockParts), new THREE.MeshStandardMaterial({ color: 0x9aa0ad, metalness: 0.6, roughness: 0.35 }));
   scene.add(blocks);
 
+  // Thin neon, kept at least 1.5px wide. From the aerial view a 0.07 tube is
+  // a third of a pixel: it lands on a pixel one frame and misses the next,
+  // and bloom turns that into a blink. Each frame a tube that would draw
+  // thinner is widened, and dimmed by the same factor so it glows the same.
+  const thin = [];
+  const keepVisible = (mat, anchor, meshes) => thin.push({ mat, base: mat.color.clone(), anchor, meshes, k: 1 });
+  const anchorAt = new THREE.Vector3();
+  function steadyThin() {
+    const perPx = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / Math.max(1, size.y);
+    for (const set of thin) {
+      set.anchor.getWorldPosition(anchorAt);
+      const d = anchorAt.distanceTo(camera.position);
+      let k = 1;
+      for (const { t } of set.meshes) k = Math.max(k, (1.5 * d * perPx) / t);
+      k = Math.min(k, 6);
+      if (Math.abs(k - set.k) < 0.01) continue;
+      set.k = k;
+      for (const { mesh, axes } of set.meshes) for (const a of axes) mesh.scale[a] = k;
+      set.mat.color.copy(set.base).multiplyScalar(1 / k);
+    }
+  }
+
   // ---------------------------------------------------------------- gates
   const metal = new THREE.MeshStandardMaterial({ color: 0x1a1c24, metalness: 0.7, roughness: 0.35 });
   const gates = STOPS.map((stop, i) => {
@@ -219,6 +241,7 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
     place(g, tAt(stop.at), GATE_D);
     const postGeo = new THREE.BoxGeometry(0.4, 6.4, 0.4);
     const neon = new THREE.MeshBasicMaterial({ color: new THREE.Color(accent).multiplyScalar(3), toneMapped: false });
+    const tubes = [];
     for (const s of [-1, 1]) {
       const post = new THREE.Mesh(postGeo, metal);
       post.position.set(s * GATE_HALF, 3.2, 0);
@@ -229,6 +252,7 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
         const strip = new THREE.Mesh(new THREE.BoxGeometry(0.07, 5.8, 0.07), neon);
         strip.position.set(s * GATE_HALF, 3.0, 0.23);
         g.add(strip);
+        tubes.push({ mesh: strip, axes: ["x", "z"], t: 0.07 });
       }
     }
     const bar = new THREE.Mesh(new THREE.BoxGeometry(GATE_HALF * 2 + 0.4, 0.45, 0.45), metal);
@@ -250,7 +274,9 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
       const lightBar = new THREE.Mesh(new THREE.BoxGeometry(GATE_HALF * 2 - 0.6, 0.06, 0.06), neon);
       lightBar.position.set(0, 5.95, 0.25);
       g.add(lightBar);
+      tubes.push({ mesh: lightBar, axes: ["y", "z"], t: 0.06 });
     }
+    if (tubes.length) keepVisible(neon, g, tubes);
     scene.add(g);
     return { group: g, stop, accent };
   });
@@ -263,7 +289,9 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
     housing.position.set(0, 7.2, 0);
     finishGate.add(housing);
     const face = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 1.03), new THREE.MeshBasicMaterial({ map: clock.texture, color: new THREE.Color(1.6, 1.6, 1.6), toneMapped: false }));
-    face.position.set(0, 7.2, 0.21);
+    // Well clear of the housing's face (0.2), or the two flicker as they
+    // fight over which is in front.
+    face.position.set(0, 7.2, 0.25);
     finishGate.add(face);
   }
   const tapeMat = new THREE.MeshStandardMaterial({ color: 0xf5f2ea, emissive: 0x554444, side: THREE.DoubleSide });
@@ -292,9 +320,12 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
       new THREE.PlaneGeometry(28.4, 16),
       new THREE.MeshBasicMaterial({ map: jumbo.texture, color: new THREE.Color(0.92, 0.92, 0.92), toneMapped: false }),
     );
-    face.position.z = 0.62;
+    // Well clear of the box's face (0.6), or from the aerial view the box
+    // shows through the screen in flickering patches.
+    face.position.z = 0.68;
     head.add(face);
     const neon = new THREE.MeshBasicMaterial({ color: new THREE.Color(COLORS.lime).multiplyScalar(2.6), toneMapped: false });
+    const frameTubes = [];
     for (const [w, h, x, y] of [
       [30.2, 0.18, 0, 8.9],
       [30.2, 0.18, 0, -8.9],
@@ -304,7 +335,9 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
       const e = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.2), neon);
       e.position.set(x, y, 0.65);
       head.add(e);
+      frameTubes.push({ mesh: e, axes: [w < h ? "x" : "y"], t: 0.18 });
     }
+    keepVisible(neon, head, frameTubes);
     screen.add(head);
   }
   scene.add(screen);
@@ -597,6 +630,7 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
       lineGeo.attributes.position.needsUpdate = true;
     }
 
+    steadyThin();
     composer.render(dt);
 
     onFrame?.({ p, r, speed, elapsed, finalTime, t, stop: si, gate: gi, hero: heroK < 1 });
