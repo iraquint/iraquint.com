@@ -210,10 +210,13 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
   const blocks = new THREE.Mesh(mergeGeometries(blockParts), new THREE.MeshStandardMaterial({ color: 0x9aa0ad, metalness: 0.6, roughness: 0.35 }));
   scene.add(blocks);
 
-  // Thin neon, kept at least 1.5px wide. From the aerial view a 0.07 tube is
-  // a third of a pixel: it lands on a pixel one frame and misses the next,
-  // and bloom turns that into a blink. Each frame a tube that would draw
-  // thinner is widened, and dimmed by the same factor so it glows the same.
+  // Thin neon, kept at least 4px wide. Bloom works at half resolution, so a
+  // tube a couple of pixels wide is about one pixel there: one frame bloom
+  // picks it up and the next it skips it, and the whole glow (washing over
+  // the gate's banner) blinks on and off as you run. Each frame a tube that
+  // would draw thinner is widened, and dimmed by the same factor so it glows
+  // the same. Up close they're wider than this anyway and nothing changes.
+  const MIN_PX = 4;
   const thin = [];
   const keepVisible = (mat, anchor, meshes) => thin.push({ mat, base: mat.color.clone(), anchor, meshes, k: 1 });
   const anchorAt = new THREE.Vector3();
@@ -223,13 +226,46 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
       set.anchor.getWorldPosition(anchorAt);
       const d = anchorAt.distanceTo(camera.position);
       let k = 1;
-      for (const { t } of set.meshes) k = Math.max(k, (1.5 * d * perPx) / t);
-      k = Math.min(k, 6);
+      for (const { t } of set.meshes) k = Math.max(k, (MIN_PX * d * perPx) / t);
+      k = Math.min(k, 16);
       if (Math.abs(k - set.k) < 0.01) continue;
       set.k = k;
       for (const { mesh, axes } of set.meshes) for (const a of axes) mesh.scale[a] = k;
       set.mat.color.copy(set.base).multiplyScalar(1 / k);
     }
+  }
+
+  // Gate neon as soft glow, not solid boxes. A box's edge is hard: as you run,
+  // a pixel along it is fully lit one frame and dark the next, and bloom
+  // turns that into flicker. Two crossed strips with a bright core that fades
+  // to nothing blend smoothly between pixels instead, so it holds steady.
+  const glowTex = (() => {
+    const c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 1;
+    const g = c.getContext("2d");
+    const img = g.createImageData(64, 1);
+    for (let x = 0; x < 64; x++) {
+      const u = (x + 0.5) / 64 - 0.5;
+      const v = Math.round(255 * Math.exp(-(u * u) / (2 * 0.14 * 0.14)));
+      img.data.set([v, v, v, 255], x * 4);
+    }
+    g.putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.ClampToEdgeWrapping;
+    return t;
+  })();
+  // `core` is the tube's visible width; the strip is three times that, for
+  // the fade. Vertical, or along x when `horizontal`.
+  function softTube(len, core, mat, horizontal = false) {
+    const tube = new THREE.Group();
+    for (const turn of [0, 1]) {
+      const geo = new THREE.PlaneGeometry(core * 3, len);
+      if (horizontal) geo.rotateZ(Math.PI / 2);
+      if (turn) horizontal ? geo.rotateX(Math.PI / 2) : geo.rotateY(Math.PI / 2);
+      tube.add(new THREE.Mesh(geo, mat));
+    }
+    return tube;
   }
 
   // ---------------------------------------------------------------- gates
@@ -240,16 +276,24 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
     const g = new THREE.Group();
     place(g, tAt(stop.at), GATE_D);
     const postGeo = new THREE.BoxGeometry(0.4, 6.4, 0.4);
-    const neon = new THREE.MeshBasicMaterial({ color: new THREE.Color(accent).multiplyScalar(3), toneMapped: false });
+    const neon = new THREE.MeshBasicMaterial({
+      map: glowTex,
+      color: new THREE.Color(accent).multiplyScalar(3),
+      blending: THREE.AdditiveBlending,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+    });
     const tubes = [];
     for (const s of [-1, 1]) {
       const post = new THREE.Mesh(postGeo, metal);
       post.position.set(s * GATE_HALF, 3.2, 0);
       g.add(post);
-      // Thin neon is a few pixels wide on a phone: through bloom it shimmers
-      // and flickers as you run, so phones go without it.
+      // Phones go without the neon: their screens are small enough that it
+      // reads as clutter, and it saves the draw calls.
       if (!mobile) {
-        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.07, 5.8, 0.07), neon);
+        const strip = softTube(5.8, 0.07, neon);
         strip.position.set(s * GATE_HALF, 3.0, 0.23);
         g.add(strip);
         tubes.push({ mesh: strip, axes: ["x", "z"], t: 0.07 });
@@ -271,7 +315,7 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
     backPlate.position.set(0, 4.75, 0.2);
     g.add(backPlate);
     if (!mobile) {
-      const lightBar = new THREE.Mesh(new THREE.BoxGeometry(GATE_HALF * 2 - 0.6, 0.06, 0.06), neon);
+      const lightBar = softTube(GATE_HALF * 2 - 0.6, 0.06, neon, true);
       lightBar.position.set(0, 5.95, 0.25);
       g.add(lightBar);
       tubes.push({ mesh: lightBar, axes: ["y", "z"], t: 0.06 });
