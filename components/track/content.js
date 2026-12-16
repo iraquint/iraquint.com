@@ -15,6 +15,9 @@ export const LINKS = [
   { id: "email", label: "Email", handle: EMAIL, href: `mailto:${EMAIL}` },
 ];
 
+// The finish card's ask, once you've crossed the line.
+export const ASK = "Building something from zero? I like ambiguous customer problems and the zero-to-one work of solving them. Let's talk.";
+
 export const STOPS = [
   {
     id: "intro",
@@ -30,7 +33,7 @@ export const STOPS = [
   },
   {
     id: "curiosity",
-    at: 70,
+    at: 75,
     gate: { num: "01", label: "2018 – 2021", title: "Curiosity Media", logo: "/assets/logos/spanishdict.svg" },
     screen: { kind: "stat", big: "5.5M", label: "MONTHLY USERS", title: "CURIOSITY MEDIA" },
     kicker: "Split 01 · 2018 – 2021",
@@ -45,7 +48,7 @@ export const STOPS = [
   },
   {
     id: "golf",
-    at: 125,
+    at: 135,
     gate: { num: "02", label: "2022 – 2024", title: "GOLF+", logo: "/assets/logos/golfplus.svg" },
     screen: { kind: "stat", big: "1B+", label: "SHOTS WHILE I WAS THERE · 4B+ TODAY", title: "GOLF+" },
     kicker: "Split 02 · 2022 – 2024",
@@ -59,7 +62,7 @@ export const STOPS = [
   },
   {
     id: "heytaco",
-    at: 180,
+    at: 195,
     gate: { num: "03", label: "2024 – 2025", title: "HeyTaco", logo: "/assets/logos/heytaco.png", logoIcon: 0.25 },
     screen: { kind: "stat", big: "10K+", label: "INSTALLS · ZERO TO ONE", title: "HEYTACO" },
     kicker: "Split 03 · 2024 – 2025",
@@ -74,7 +77,7 @@ export const STOPS = [
   },
   {
     id: "strider",
-    at: 235,
+    at: 255,
     gate: { num: "04", label: "2025 – 2026", title: "Strider", logo: "/assets/logos/strider.svg" },
     screen: { kind: "stat", big: "15s → <1s", label: "ARTICLE LOAD TIME", title: "STRIDER" },
     kicker: "Split 04 · 2025 – 2026",
@@ -88,7 +91,7 @@ export const STOPS = [
   },
   {
     id: "offclock",
-    at: 290,
+    at: 320,
     gate: { num: "05", label: "Off the clock", title: "Still running" },
     screen: { kind: "stat", big: "31\"", label: "VERTICAL · GOAL: DUNK", title: "OFF THE CLOCK" },
     kicker: "Split 05 · Off the clock",
@@ -100,16 +103,6 @@ export const STOPS = [
     ],
     body: "Teaching at Down Dog Yoga, cooking ground beef and rice (boy kibble 🚀), and talking to startups in the DMV.",
     links: { "Down Dog Yoga": "https://www.downdogyoga.com/" },
-  },
-  {
-    id: "now",
-    at: 345,
-    gate: { num: "06", label: "Now", title: "Your startup?" },
-    screen: { kind: "stat", big: "NOW", label: "YOUR STARTUP? GET IN TOUCH", title: "OPEN LANE" },
-    kicker: "Split 06 · Now",
-    title: "Your startup?",
-    body: "I like ambiguous customer problems and the zero-to-one work of solving them. If that's what you're building, get in touch.",
-    cta: { label: "Email me", href: `mailto:${EMAIL}` },
   },
   {
     id: "finish",

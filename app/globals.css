@@ -997,6 +997,34 @@ button {
   max-height: calc(100svh - 160px);
 }
 
+.finish .ask {
+  margin: 16px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--paper);
+}
+
+.finish .ctas {
+  margin-top: 14px;
+}
+
+.again-link {
+  display: block;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: 500 12px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.again-link:hover {
+  color: var(--lime);
+}
+
 .card.finish .body {
   margin-top: 12px;
 }
