@@ -402,11 +402,12 @@ export default function Track() {
           </span>
         </button>
         <p className="hero-hint">or press space</p>
-        {!sound && (
-          <button type="button" className="sound-pill" data-sound-toggle onClick={toggleSound}>
-            <Icon name="sound" size={16} /> Sound on. Trust me.
-          </button>
-        )}
+        {/* Faded out, not removed, once sound is on: the first click anywhere
+            turns the music on, and removing the pill re-centred the hero and
+            pulled "Scroll to run" out from under the pointer mid-click. */}
+        <button type="button" className={`sound-pill${sound ? " gone" : ""}`} data-sound-toggle onClick={toggleSound} inert={sound} aria-hidden={sound}>
+          <Icon name="sound" size={16} /> Sound on. Trust me.
+        </button>
       </section>
 
       <div className="countdown" aria-live="polite">
