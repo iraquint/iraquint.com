@@ -13,7 +13,7 @@ const TITLE = "Ira Quint";
 const DESCRIPTION = "Ira Quint, full-stack product engineer in Washington, D.C. Run a lap of the track through my career.";
 
 export const metadata = {
-  metadataBase: new URL("https://iraquint.com"),
+  metadataBase: new URL("https://www.iraquint.com"),
   title: TITLE,
   description: DESCRIPTION,
   openGraph: { title: TITLE, description: DESCRIPTION, url: "/", siteName: TITLE, type: "website" },
