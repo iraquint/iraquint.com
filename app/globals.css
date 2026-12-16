@@ -238,7 +238,13 @@ button {
   pointer-events: auto;
   transition:
     border-color 0.2s,
-    color 0.2s;
+    color 0.2s,
+    opacity 0.3s;
+}
+
+.sound-pill.gone {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .sound-pill:hover {
