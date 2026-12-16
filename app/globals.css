@@ -1215,14 +1215,35 @@ button {
     animation: go-pulse 1.6s ease-in-out infinite;
   }
 
-  /* A short card: what it is and the number. "More" opens the rest. */
+  /* A short card, so the race stays in view: the stop and its title.
+     "More" opens the rest. */
   .card {
     overflow: hidden;
   }
 
+  .card:not(.more) .photo,
+  .card:not(.more) .stat,
+  .card:not(.more) .stats,
+  .card:not(.more) .body,
   .card:not(.more) .bullets,
   .card:not(.more) .meta {
     display: none;
+  }
+
+  .card:not(.more) .title {
+    margin-bottom: 0;
+  }
+
+  .card:not(.more) .role {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Room on the kicker line for "More", top right. */
+  .card .kicker {
+    padding-right: 66px;
+    letter-spacing: 0.12em;
   }
 
   .card.more {
@@ -1232,15 +1253,17 @@ button {
   }
 
   .more-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 14px;
-    padding: 8px 14px;
+    gap: 6px;
+    padding: 7px 10px;
     border: 1px solid var(--faint);
     background: rgba(255, 255, 255, 0.06);
     color: var(--paper);
-    font: italic 800 15px/1 var(--font-display);
+    font: italic 800 13px/1 var(--font-display);
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
