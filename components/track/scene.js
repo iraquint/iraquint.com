@@ -522,9 +522,10 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
     // ---------------------------------------------------------- world motion
     sky.update(time, camera);
     blocks.visible = r < 40;
-    // The first gate stands just past the start, which is also the finish:
-    // gone once the lap is run, so the cooldown doesn't jog into it.
-    gates[0].group.visible = r < RACE - 20;
+    // The first gate stands just past the start line, which is also the
+    // finish: it's gone once you're past halfway, so the home straight
+    // shows only the finish gate ahead.
+    gates[0].group.visible = r < RACE / 2;
 
     const brk = finalTime != null || r >= RACE ? 1 : 0;
     tapeBroken = damp(tapeBroken, brk, brk ? 5 : 20, dt);

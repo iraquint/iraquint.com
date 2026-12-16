@@ -97,7 +97,7 @@ export const STOPS = [
       ["3:38", "Marine Corps Marathon"],
       ["315×5", "Back squat"],
     ],
-    body: "Teaching at Down Dog Yoga, cooking ground beef and rice (boy kibble 🚀), and talking to everybody I can in the DMV.",
+    body: "Teaching at Down Dog Yoga, cooking ground beef and rice (boy kibble 🚀), and talking to startups in the DMV.",
     links: { "Down Dog Yoga": "https://www.downdogyoga.com/" },
   },
   {

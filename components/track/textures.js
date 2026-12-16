@@ -141,7 +141,7 @@ export function gateTexture({ num, label, title, logo, logoIcon = 0 }, font, acc
   if (logo) {
     const img = new Image();
     img.onload = () => {
-      const box = { x: 560, y: 152, w: W - 840, h: 236 };
+      const box = { x: 560, y: 212, w: W - 1100, h: 150 };
       const k = Math.min(box.w / img.naturalWidth, box.h / img.naturalHeight);
       const w = img.naturalWidth * k;
       const h = img.naturalHeight * k;
