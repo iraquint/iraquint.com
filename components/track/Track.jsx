@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { STOPS, LINKS, EMAIL, HERO_END, FINISH_AT, RACE, progressAt, distanceAt, stopAt, gateAt, stopMark, formatTime, finishNote } from "./content";
+import { STOPS, LINKS, EMAIL, ASK, HERO_END, FINISH_AT, RACE, progressAt, distanceAt, stopAt, gateAt, stopMark, formatTime, finishNote } from "./content";
 import { frame, laneCenter, T_START } from "./oval";
 import Icon from "./Icon";
 import { createSoundtrack } from "./music";
@@ -24,9 +24,11 @@ const MAP_PATH = (() => {
   }
   return d + "Z";
 })();
+// Rounded: server and browser can differ in the last digits of the trig,
+// which React reports as a hydration mismatch on the minimap.
 const mapPoint = (r) => {
   const f = frame(tAt(r), LANE);
-  return [f.x, f.z];
+  return [Math.round(f.x * 100) / 100, Math.round(f.z * 100) / 100];
 };
 
 const FINISH = STOPS.findIndex((s) => s.id === "finish");
@@ -507,23 +509,30 @@ export default function Track() {
               {finalTime != null && <p className="note">{finishNote(finalTime)}</p>}
             </div>
           </div>
-          <p className="body">Thanks for running it. Come say hi.</p>
+          {/* The ask: you've run it, now get in touch. */}
+          <p className="ask">{ASK}</p>
+          <div className="ctas">
+            <a className="btn btn-lime" href={`mailto:${EMAIL}`}>
+              <Icon name="email" /> Email me
+            </a>
+            <a className="btn btn-ghost" href="/resume" target="_blank" rel="noopener">
+              <Icon name="resume" /> Resume
+            </a>
+          </div>
           <ul className="links">
-            {LINKS.map((l) => (
+            {LINKS.filter((l) => l.id !== "email" && l.id !== "resume").map((l) => (
               <li key={l.id}>
                 <a href={l.href} target={l.id === "email" ? undefined : "_blank"} rel="noopener" className={`link link-${l.id}`}>
                   <Icon name={l.id} />
                   <span className="link-label">{l.label}</span>
-                  <span className="link-handle">{l.id === "email" ? EMAIL : l.handle}</span>
+                  <span className="link-handle">{l.handle}</span>
                 </a>
               </li>
             ))}
           </ul>
-          <div className="ctas">
-            <button type="button" className="btn btn-lime" onClick={runItBack}>
-              ↺ Run it back
-            </button>
-          </div>
+          <button type="button" className="again-link" onClick={runItBack}>
+            ↺ Run it back
+          </button>
         </article>
       </main>
 
