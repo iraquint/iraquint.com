@@ -247,7 +247,24 @@ export default function Track() {
       navRef.current = to;
       runTo(BEATS[to].p);
     };
-    stepRef.current = step;
+    // The Run button keeps the same pace as holding a key: one beat every
+    // 0.8s. A tap that comes sooner waits its turn (only one waits), so fast
+    // tapping doesn't race ahead of what you can see.
+    let pending = null;
+    stepRef.current = (dir) => {
+      const wait = 800 - (performance.now() - lastStepRef.current);
+      if (wait <= 0) {
+        lastStepRef.current = performance.now();
+        step(dir);
+        return;
+      }
+      if (pending) return;
+      pending = setTimeout(() => {
+        pending = null;
+        lastStepRef.current = performance.now();
+        step(dir);
+      }, wait);
+    };
 
     // Arrow keys and space step through the race.
     const onKey = (e) => {
@@ -290,6 +307,7 @@ export default function Track() {
 
     return () => {
       cancelled = true;
+      clearTimeout(pending);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       window.removeEventListener("keydown", onKey);
