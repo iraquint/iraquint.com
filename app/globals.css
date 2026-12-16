@@ -259,6 +259,9 @@ button {
 .readout {
   display: flex;
   flex-direction: column;
+  /* Centred top to bottom: distance and pace are shorter than the time
+     beside them, and would otherwise hug the top. */
+  justify-content: center;
   gap: 2px;
   padding: 8px 18px 9px;
   min-width: 82px;

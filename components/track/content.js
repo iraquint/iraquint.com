@@ -18,7 +18,8 @@ export const LINKS = [
 export const STOPS = [
   {
     id: "intro",
-    at: 12,
+    // Far enough out that the first stop, 14m short of it, frames the gate.
+    at: 18,
     gate: { num: "00", label: "Lane 4", title: "Hi, I'm Ira" },
     screen: { kind: "photo", title: "IRA QUINT", sub: "NOW RUNNING · LANE 4" },
     kicker: "Lane 4 · Washington, D.C.",
@@ -97,7 +98,7 @@ export const STOPS = [
       ["3:38", "Marine Corps Marathon"],
       ["315×5", "Back squat"],
     ],
-    body: "Teaching at Down Dog Yoga, cooking ground beef and rice (boy kibble 🚀), and talking to everybody I can in the DMV.",
+    body: "Teaching at Down Dog Yoga, cooking ground beef and rice (boy kibble 🚀), and talking to startups in the DMV.",
     links: { "Down Dog Yoga": "https://www.downdogyoga.com/" },
   },
   {
@@ -126,7 +127,7 @@ export const STOPS = [
 export const HERO_END = 0.04;
 export const FINISH_AT = 0.95;
 export const RACE = 400;
-// Short enough to stop before the first gate, 12m past the line.
+// The cooldown past the line: a short jog, well short of the first gate.
 export const OVERRUN = 8;
 
 export function distanceAt(p) {
@@ -142,9 +143,23 @@ export function progressAt(r) {
 
 // The stop on screen at distance r: the last one the runner has reached.
 // -1 means still in the blocks.
+// Each stop is where you pull up, a little short of its gate, so the gate
+// and its logo are in view while you read the card. The next step carries
+// you through it. The finish is the line itself.
+export const GATE_LEAD = 14;
+export const stopMark = (s) => (s.id === "finish" ? s.at : Math.max(2, s.at - GATE_LEAD));
+
+// The card showing at distance r: the last stop you've pulled up to.
 export function stopAt(r) {
   let i = -1;
-  for (let k = 0; k < STOPS.length; k++) if (r >= STOPS[k].at - 3) i = k;
+  for (let k = 0; k < STOPS.length; k++) if (r >= Math.max(0.5, stopMark(STOPS[k]) - 2)) i = k;
+  return i;
+}
+
+// The last gate you've run through.
+export function gateAt(r) {
+  let i = -1;
+  for (let k = 0; k < STOPS.length; k++) if (r >= STOPS[k].at) i = k;
   return i;
 }
 

@@ -8,7 +8,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { frame, paint, place, laneCenter, LANES, LANE_W, R0, TRACK_IN, TRACK_OUT, T_START, T_CORNERS, yawAlong } from "./oval";
 import { COLORS, fonts, trackTexture, grassTexture, concreteTexture, paintTexture, gateTexture, ribbonTexture, floodTexture, glowTexture, Jumbotron, Clock } from "./textures";
 import { band, makeSky, makeSkyline, makeCrowd, makeFloodlight, makeRunner, Particles } from "./build";
-import { STOPS, HERO_END, FINISH_AT, RACE, distanceAt, stopAt, formatTime, finishNote } from "./content";
+import { STOPS, HERO_END, FINISH_AT, RACE, distanceAt, stopAt, gateAt, formatTime, finishNote } from "./content";
 
 // The whole stadium, and the run around it. The page owns the scroll bar;
 // it calls setTarget(p) with scroll progress 0..1 and gets onFrame(state)
@@ -470,13 +470,14 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
       clock.draw(formatTime(elapsed));
     }
 
-    // Gate passes: a burst of sparks off the crossbar.
+    // Gate passes: a burst of sparks off the crossbar as you go under it.
     const si = stopAt(r);
-    if (si > lastStop && si >= 0 && STOPS[si].id !== "finish") {
-      const g = gates[si];
+    const gi = gateAt(r);
+    if (gi > lastStop && gi >= 0 && STOPS[gi].id !== "finish") {
+      const g = gates[gi];
       sparks.emit({ n: mobile ? 80 : 140, at: tmp.set(g.group.position.x, 6.2, g.group.position.z), speed: [3, 8], up: 2, colors: [g.accent, "#ffffff"], life: [0.8, 1.4], gravity: -9, drag: 1.5, size: [0.12, 0.22] });
     }
-    lastStop = si;
+    lastStop = gi;
     updateScreen(p < HERO_END * 0.5 ? -1 : si, time);
 
     // ---------------------------------------------------------- camera
@@ -522,9 +523,10 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
     // ---------------------------------------------------------- world motion
     sky.update(time, camera);
     blocks.visible = r < 40;
-    // The first gate stands just past the start, which is also the finish:
-    // gone once the lap is run, so the cooldown doesn't jog into it.
-    gates[0].group.visible = r < RACE - 20;
+    // The first gate stands just past the start line, which is also the
+    // finish: it's gone once you're past halfway, so the home straight
+    // shows only the finish gate ahead.
+    gates[0].group.visible = r < RACE / 2;
 
     const brk = finalTime != null || r >= RACE ? 1 : 0;
     tapeBroken = damp(tapeBroken, brk, brk ? 5 : 20, dt);
@@ -588,7 +590,7 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
 
     composer.render(dt);
 
-    onFrame?.({ p, r, speed, elapsed, finalTime, t, stop: si, hero: heroK < 1 });
+    onFrame?.({ p, r, speed, elapsed, finalTime, t, stop: si, gate: gi, hero: heroK < 1 });
   }
   raf = requestAnimationFrame(tick);
 

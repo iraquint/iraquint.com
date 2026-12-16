@@ -141,7 +141,7 @@ export function gateTexture({ num, label, title, logo, logoIcon = 0 }, font, acc
   if (logo) {
     const img = new Image();
     img.onload = () => {
-      const box = { x: 560, y: 152, w: W - 840, h: 236 };
+      const box = { x: 560, y: 212, w: W - 1100, h: 150 };
       const k = Math.min(box.w / img.naturalWidth, box.h / img.naturalHeight);
       const w = img.naturalWidth * k;
       const h = img.naturalHeight * k;
@@ -162,7 +162,9 @@ export function gateTexture({ num, label, title, logo, logoIcon = 0 }, font, acc
         lg.fillRect(0, 0, w, h);
       }
       g.fillStyle = "#07080c";
-      g.fillRect(box.x - 10, box.y - 6, box.w + 20, box.h + 30);
+      // Clear the whole title line, not just the logo's box: the typed name
+      // underneath is wider than the logo.
+      g.fillRect(box.x - 10, 150, W - 260 - box.x, 250);
       g.drawImage(lc, box.x, box.y + (box.h - h) / 2);
       t.needsUpdate = true;
     };
