@@ -316,7 +316,7 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
   ].map((p) => {
     const body = makeRunner(p.color);
     scene.add(body);
-    return { ...p, body, r: p.lead * 0.5, phase: Math.random() * 6, run: 0 };
+    return { ...p, body, r: p.lead * 0.5, phase: Math.random() * 6, run: 0, turn: 0 };
   });
 
   // ---------------------------------------------------------------- particles + speed lines
@@ -548,16 +548,25 @@ export function createStadium(canvas, { onFrame, reducedMotion = false } = {}) {
 
     // Pacers chase a spot just ahead of you, so a burst of speed passes them
     // and they reel you back in when you ease off.
+    // Going back, they keep their gap and jog back with you, turned to face
+    // the way they're going, instead of sliding backwards through the camera.
+    const backing = r < prevR - 1e-3;
     for (const pc of pacers) {
-      const goal = r <= 0.05 ? 0 : Math.min(r + pc.lead, RACE + 16);
       const before = pc.r;
-      pc.r = damp(pc.r, goal, pc.rate, dt);
-      const v = (pc.r - before) / Math.max(dt, 1e-4);
+      if (backing && r > 0.05) {
+        pc.r = r + Math.max(3, before - prevR);
+      } else {
+        const goal = r <= 0.05 ? 0 : Math.min(r + pc.lead, RACE + 16);
+        pc.r = damp(pc.r, goal, pc.rate, dt);
+      }
+      const moved = pc.r - before;
+      const v = Math.abs(moved) / Math.max(dt, 1e-4);
       pc.run = damp(pc.run, Math.min(1, v / 3), 6, dt);
-      pc.phase += ((pc.r - before) * Math.PI * 2) / 4.2;
+      pc.phase += (Math.abs(moved) * Math.PI * 2) / 4.2;
+      pc.turn = damp(pc.turn, moved < -1e-3 ? 1 : 0, 10, dt);
       frame(tAt(pc.r), laneCenter(pc.lane), f);
       pc.body.position.set(f.x, 0, f.z);
-      pc.body.rotation.y = yawAlong(f);
+      pc.body.rotation.y = yawAlong(f) + pc.turn * Math.PI;
       pc.body.pose(pc.phase, pc.run);
     }
 
