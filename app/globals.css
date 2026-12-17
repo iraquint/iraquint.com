@@ -97,15 +97,15 @@ button {
   display: none;
 }
 
-.more-btn {
+.more-btn,
+.hook {
   display: none;
 }
 
-/* Touch: no scrolling; the Run button moves you. */
+/* Touch: swipe scrolls the race; no pull-to-refresh mid-run. */
 @media (pointer: coarse) {
   html,
   body {
-    overflow: hidden;
     overscroll-behavior: none;
   }
 
@@ -1234,10 +1234,27 @@ button {
     margin-bottom: 0;
   }
 
-  .card:not(.more) .role {
+  .card:not(.more) .role,
+  .card:not(.more) .hook {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* Collapsed, the big number and what it means, in one line. */
+  .card:not(.more) .hook {
+    display: block;
+    margin: 10px 0 0;
+    padding-top: 9px;
+    border-top: 1px solid var(--faint);
+    font: 500 14px/1.3 var(--font-body), system-ui, sans-serif;
+    color: var(--paper);
+  }
+
+  .hook b {
+    margin-right: 4px;
+    font: italic 800 20px/1 var(--font-display);
+    color: var(--lime);
   }
 
   /* Room on the kicker line for "More", top right. */

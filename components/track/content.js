@@ -27,6 +27,8 @@ export const STOPS = [
     screen: { kind: "photo", title: "IRA QUINT", sub: "NOW RUNNING · LANE 4" },
     kicker: "Lane 4 · Washington, D.C.",
     title: "Hi, I'm Ira.",
+    // Phones, collapsed: the story in one line.
+    hook: ["7+ yrs", "building zero-to-one at startups"],
     photo: true,
     body: "Full-stack product engineer. 7+ years at startups, from bootstrapped to Series C. I talk to users, design the flow, ship the software, and stay on for the customer relationship.",
     meta: ["BA Computer Science, UVA '18", "Claude Code · TypeScript · React · Node · Python · Postgres · Redis · AWS"],
@@ -38,6 +40,7 @@ export const STOPS = [
     screen: { kind: "stat", big: "5.5M", label: "MONTHLY USERS", title: "CURIOSITY MEDIA" },
     kicker: "Split 01 · 2018 – 2021",
     title: "Curiosity Media",
+    hook: ["5.5M", "monthly users on SpanishDict"],
     role: "Software Engineer · Bootstrapped · D.C.",
     stat: ["5.5M", "monthly users on SpanishDictionary.com"],
     bullets: [
@@ -53,6 +56,7 @@ export const STOPS = [
     screen: { kind: "stat", big: "1B+", label: "SHOTS WHILE I WAS THERE · 4B+ TODAY", title: "GOLF+" },
     kicker: "Split 02 · 2022 – 2024",
     title: "GOLF+",
+    hook: ["1B+", "shots taken in VR golf"],
     role: "UI Engineer · Seed – Series A · Remote",
     stat: ["1B+", "shots taken while I was there. 4B+ today."],
     bullets: [
@@ -67,6 +71,7 @@ export const STOPS = [
     screen: { kind: "stat", big: "10K+", label: "INSTALLS · ZERO TO ONE", title: "HEYTACO" },
     kicker: "Split 03 · 2024 – 2025",
     title: "HeyTaco",
+    hook: ["10K+", "installs, built zero to one"],
     role: "Software Engineer · Bootstrapped · D.C.",
     stat: ["10K+", "Google Chat installs, built zero to one"],
     bullets: [
@@ -82,6 +87,7 @@ export const STOPS = [
     screen: { kind: "stat", big: "15s → <1s", label: "ARTICLE LOAD TIME", title: "STRIDER" },
     kicker: "Split 04 · 2025 – 2026",
     title: "Strider Technologies",
+    hook: ["15s → <1s", "article load time"],
     role: "Software Engineer · Series C · Tysons Corner, VA",
     stat: ["15s → <1s", "article loads, after S3 and Redis"],
     bullets: [
@@ -96,6 +102,7 @@ export const STOPS = [
     screen: { kind: "stat", big: "31\"", label: "VERTICAL · GOAL: DUNK", title: "OFF THE CLOCK" },
     kicker: "Split 05 · Off the clock",
     title: "Still running.",
+    hook: ["31\"", "vertical, chasing a dunk"],
     stats: [
       ["31\"", "Vertical. Goal: dunk."],
       ["3:38", "Marine Corps Marathon"],
