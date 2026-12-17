@@ -337,12 +337,8 @@ export default function Track() {
       navRef.current = null;
     };
     window.addEventListener("wheel", forget, { passive: false });
-    // Touch screens don't scroll: swiping was hard to judge, so the Run
-    // button moves you instead. Only an opened card's "More" text scrolls.
-    const noSwipe = (e) => {
-      if (!e.target.closest?.(".card.more")) e.preventDefault();
-    };
-    window.addEventListener("touchmove", noSwipe, { passive: false });
+    // Swiping scrolls freely, like the wheel (a tap on Run is no swipe).
+    window.addEventListener("touchmove", forget, { passive: true });
     window.addEventListener("keydown", onKey);
 
     return () => {
@@ -352,7 +348,7 @@ export default function Track() {
       window.removeEventListener("resize", onScroll);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("wheel", forget);
-      window.removeEventListener("touchmove", noSwipe);
+      window.removeEventListener("touchmove", forget);
       api?.dispose();
     };
   }, [onFrame]);
@@ -456,7 +452,7 @@ export default function Track() {
         <p className="hero-sub">Product engineer in Washington, D.C. Builds zero-to-one software. Sprints for fun.</p>
         <button type="button" className="go-btn" onClick={() => jumpTo(0)}>
           <span className="on-mouse">Scroll to run</span>
-          <span className="on-touch">Tap to run</span>
+          <span className="on-touch">Swipe to run</span>
           <span className="chev" aria-hidden="true">
             <i />
             <i />
@@ -498,6 +494,11 @@ export default function Track() {
               )}
               <h2 className="title">{s.title}</h2>
               {s.role && <p className="role">{s.role}</p>}
+              {s.hook && (
+                <p className="hook">
+                  <b>{s.hook[0]}</b> {s.hook[1]}
+                </p>
+              )}
               {s.stat && (
                 <div className="stat">
                   <span className="big">{s.stat[0]}</span>
